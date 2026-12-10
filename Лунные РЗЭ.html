@@ -1,0 +1,1278 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Лунные РЗЭ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Концепция: рабочий стенд исследователя. Спокойная сетка, моно-метки для данных и допущений, единственный акцент на крупных числах модели. */
+:root{
+  --bg:#eceff1;--surface:#f6f8f9;--fg:#182026;--muted:#53616b;--line:#cbd4d9;
+  --accent:#2a5b88;--on-accent:#ffffff;--ree:#9c5d14;--good:#2b7a4b;--bad:#ad352c;--warn:#8f6c0c;
+  --good-bg:#dcefe3;--bad-bg:#f4dcd9;--warn-bg:#f3ead0;
+  --f-display:'Unbounded','Inter',system-ui,sans-serif;
+  --f-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1316;--surface:#161c20;--fg:#e3e8eb;--muted:#9aa8b1;--line:#29333a;
+    --accent:#7eb2e2;--on-accent:#0e1316;--ree:#e2a65a;--good:#6cc08f;--bad:#f08b81;--warn:#dcb84e;
+    --good-bg:#17301f;--bad-bg:#3a1d1a;--warn-bg:#352c10;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1316;--surface:#161c20;--fg:#e3e8eb;--muted:#9aa8b1;--line:#29333a;
+  --accent:#7eb2e2;--on-accent:#0e1316;--ree:#e2a65a;--good:#6cc08f;--bad:#f08b81;--warn:#dcb84e;
+  --good-bg:#17301f;--bad-bg:#3a1d1a;--warn-bg:#352c10;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* шапка */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:1rem;padding-block:.55rem}
+.brand{font:600 .8rem var(--f-display);white-space:nowrap;color:var(--fg);text-decoration:none}
+.top nav{display:flex;gap:.2rem;overflow-x:auto;min-width:0;scrollbar-width:thin}
+.top nav a{padding:.3rem .6rem;border-radius:6px;color:var(--muted);text-decoration:none;white-space:nowrap;font-size:.85rem}
+.top nav a:hover{color:var(--fg);background:var(--surface)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* общие блоки */
+h1,h2,h3{text-wrap:balance;margin:0}
+h2{font-size:1.6rem;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+h3{font-size:1.05rem;font-weight:650}
+p{margin:0}
+.lead{color:var(--muted);max-width:68ch;margin-top:.75rem}
+section{padding-block:3rem;border-top:1px solid var(--line);scroll-margin-top:3.5rem}
+.stack{display:flex;flex-direction:column;gap:1.25rem;margin-top:1.75rem}
+.tag{display:inline-block;font:500 .7rem/1.5 var(--f-mono);padding:0 .45rem;border-radius:4px;border:1px solid var(--line);white-space:nowrap;vertical-align:baseline}
+.tag.fact{color:var(--good);border-color:currentColor}
+.tag.assume{color:var(--ree);border-color:currentColor}
+.tag.check{color:var(--muted);border-style:dashed}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:.9rem}
+th{font:500 .7rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:.65rem .8rem;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:.7rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;min-width:0}
+.box h3{margin-bottom:.5rem}
+.box ul{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:.45rem}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+/* первый экран */
+.hero{padding-block:3rem 3.25rem}
+.hero h1{font:600 clamp(2.3rem,7vw,4.2rem)/1.02 var(--f-display);letter-spacing:-.02em}
+.hero .q{font-size:clamp(1.05rem,2.4vw,1.3rem);line-height:1.45;margin-top:1.25rem;max-width:44ch}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.chip{font:500 .78rem var(--f-mono);padding:.2rem .6rem;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.note{margin-top:1.5rem;padding:.75rem 1rem;border:1px dashed var(--ree);border-radius:8px;color:var(--fg);font-size:.9rem;max-width:68ch}
+
+/* фазы */
+.phase{display:grid;grid-template-columns:3.2rem minmax(0,1.4fr) minmax(0,1fr);gap:.75rem 1.5rem;padding:1.25rem 0;border-top:1px solid var(--line)}
+.phase:first-of-type{border-top:0}
+.phase .id{font:500 .95rem var(--f-mono);color:var(--accent);padding-top:.1rem}
+.phase p{color:var(--muted);margin-top:.35rem}
+.phase .out{margin-top:.5rem;font-size:.88rem}
+.gate{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.75rem .9rem;font-size:.88rem;align-self:start}
+.gate b{display:block;font:500 .7rem var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem}
+@media (max-width:760px){.phase{grid-template-columns:2.6rem minmax(0,1fr)}.gate{grid-column:2}}
+
+/* цепочка */
+.flow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:1.5rem}
+.flow span{padding:.45rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:600;font-size:.9rem}
+.flow i{font-style:normal;color:var(--muted)}
+
+/* модель */
+.model{display:grid;grid-template-columns:minmax(0,23rem) minmax(0,1fr);grid-template-areas:"ctl out" "sld out";gap:1.25rem 1.75rem;margin-top:1.75rem;align-items:start}
+.m-ctl{grid-area:ctl;display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.m-out{grid-area:out;display:flex;flex-direction:column;gap:1.5rem;min-width:0}
+.m-sld{grid-area:sld;display:flex;flex-direction:column;gap:1rem;min-width:0}
+@media (max-width:900px){.model{grid-template-columns:minmax(0,1fr);grid-template-areas:"ctl" "out" "sld"}}
+.lbl{font:500 .7rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);margin-top:.35rem}
+.seg button{flex:1;padding:.55rem .5rem;background:transparent;color:var(--fg);border:0;border-right:1px solid var(--line);font:500 .85rem var(--f-body);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.custom{font:500 .75rem var(--f-mono);color:var(--ree)}
+.ctl{display:flex;flex-direction:column;gap:.3rem}
+.ctl-h{display:flex;justify-content:space-between;gap:.75rem;align-items:baseline}
+.ctl-h label{font-weight:600;font-size:.88rem;min-width:0}
+.ctl-h output{font:500 .85rem var(--f-mono);color:var(--accent);white-space:nowrap}
+.ctl input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+.ctl-f{font-size:.78rem;color:var(--muted);line-height:1.4}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem;min-width:0}
+.kpi .l{font:500 .68rem var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font:600 1.2rem/1.2 var(--f-display);margin-top:.3rem;overflow-wrap:anywhere}
+.kpi .s{font-size:.8rem;color:var(--muted);margin-top:.25rem;line-height:1.4}
+.kpi.main{grid-column:1/-1}
+.kpi.main .v{font-size:clamp(1.7rem,5vw,2.6rem)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.pill{display:inline-block;font:500 .72rem var(--f-mono);padding:.05rem .5rem;border-radius:999px;margin-left:.5rem;vertical-align:middle}
+.pill.pos{background:var(--good-bg)}.pill.neg{background:var(--bad-bg)}
+.verdict{padding:.85rem 1rem;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0}
+.verdict p+p{margin-top:.4rem}
+.small{font-size:.85rem;color:var(--muted)}
+.m-out h3{margin-bottom:.4rem}
+.m-out td,.m-out th{padding:.55rem .7rem}
+.m-out table{min-width:480px}
+
+/* гистограмма и торнадо (на HTML, чтобы текст не масштабировался) */
+.mc-top{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:baseline}
+.mc-big{font:600 2rem/1 var(--f-display)}
+.hist{position:relative;display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:.9rem;border-bottom:1px solid var(--line)}
+.hist i{flex:1;min-width:0;border-radius:2px 2px 0 0;min-height:1px}
+.hist i.n{background:var(--bad)}.hist i.p{background:var(--good)}
+.hist b{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed var(--muted)}
+.axis{position:relative;height:1.3rem;margin-top:.25rem}
+.axis span{position:absolute;transform:translateX(-50%);font:400 .64rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.torn{display:flex;flex-direction:column;gap:.45rem;margin-top:.75rem}
+.tr{display:grid;grid-template-columns:minmax(6.5rem,34%) minmax(0,1fr);gap:.6rem;align-items:center}
+.tl{font-size:.8rem;line-height:1.3}
+.tt{position:relative;height:16px;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.tt i{position:absolute;top:2px;bottom:2px;border-radius:2px}
+.tt i.bad{background:var(--bad)}.tt i.good{background:var(--good)}
+.tt b.z{position:absolute;left:50%;top:-1px;bottom:-1px;border-left:1px dashed var(--muted)}
+.tt b.c{position:absolute;top:-3px;bottom:-3px;border-left:2px solid var(--fg)}
+.taxis{display:grid;grid-template-columns:minmax(6.5rem,34%) minmax(0,1fr);gap:.6rem}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.78rem;color:var(--muted);margin-top:.5rem}
+.legend span::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.35rem;vertical-align:-1px;background:currentColor}
+.legend .lb{color:var(--bad)}.legend .lg{color:var(--good)}.legend .lc{color:var(--fg)}
+
+details{margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem}
+summary{cursor:pointer;font-weight:600}
+pre{margin:.75rem 0 0;font:400 .8rem/1.6 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg)}
+.pl{display:inline-block;font:500 .72rem var(--f-mono);padding:0 .45rem;border-radius:4px}
+.pl.hi{background:var(--bad-bg);color:var(--bad)}.pl.md{background:var(--warn-bg);color:var(--warn)}.pl.lo{background:var(--good-bg);color:var(--good)}
+footer{padding-block:2rem 3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+/* пояснительная записка */
+.doc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,19rem);gap:2rem 2.5rem;margin-top:1.75rem;align-items:start}
+@media (max-width:900px){.doc{grid-template-columns:minmax(0,1fr)}}
+.doc h3{margin-top:1.75rem}
+.doc h3:first-child{margin-top:0}
+.doc p{margin-top:.5rem;max-width:68ch}
+.doc ul,.doc ol{margin:.5rem 0 0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.35rem;max-width:68ch}
+.pass{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;position:sticky;top:calc(3.6rem + env(safe-area-inset-top,0px))}
+@media (max-width:900px){.pass{position:static}}
+.pass h3{margin:0 0 .6rem}
+.pass dl{margin:0;display:flex;flex-direction:column;gap:.7rem}
+.pass dt{font:500 .68rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pass dd{margin:.1rem 0 0;font-size:.9rem}
+
+/* 3D-просмотр */
+:root{--space:#090d11;--space-ink:#e6edf1;--space-mut:#8b9aa5;--space-hi:#e2a65a}
+.viewer{margin-top:1.75rem;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.v-bar{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;align-items:center;padding:.7rem .9rem;border-bottom:1px solid var(--line)}
+.v-bar .seg{margin-top:0}
+.v-bar .seg button{padding:.45rem .85rem}
+.v-opt{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;align-items:center;font-size:.85rem}
+.v-opt label{display:inline-flex;gap:.35rem;align-items:center;cursor:pointer}
+.v-opt input[type=range]{width:6.5rem;accent-color:var(--accent);margin:0}
+.v-opt input[type=checkbox]{accent-color:var(--accent)}
+.v-zoom{display:inline-flex;gap:.3rem}
+.v-zoom button{width:2rem;height:2rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;font:600 1rem var(--f-body);cursor:pointer}
+.stage{position:relative;height:clamp(340px,62vw,560px);background:var(--space);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline-offset:-2px}
+.pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;min-width:1.75rem;height:1.75rem;padding:0 .4rem;border-radius:999px;border:1.5px solid var(--space-ink);background:rgba(9,13,17,.8);color:var(--space-ink);font:600 .78rem var(--f-mono);cursor:pointer;will-change:transform}
+.pin.on{background:var(--space-hi);border-color:var(--space-hi);color:var(--space)}
+.v-hint{position:absolute;left:.8rem;bottom:.6rem;font:400 .7rem var(--f-mono);color:var(--space-mut);pointer-events:none}
+.nogl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1.5rem;text-align:center;color:var(--space-ink);font-size:.95rem}
+.v-steps{display:flex;flex-wrap:wrap;gap:.4rem;padding:.8rem .9rem;border-top:1px solid var(--line)}
+.v-steps button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:.3rem .8rem;font:500 .82rem var(--f-body);cursor:pointer}
+.v-steps button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.info{padding:.9rem 1.1rem 1.1rem;border-top:1px solid var(--line);min-height:9rem}
+.info h3{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.info p{margin-top:.5rem;max-width:72ch}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">ЛУННЫЕ РЗЭ</a>
+    <nav aria-label="Разделы">
+      <a href="#note">Записка</a>
+      <a href="#model3d">3D-модель</a>
+      <a href="#frame">Рамка</a>
+      <a href="#plan">План добычи</a>
+      <a href="#chain">Цепочка</a>
+      <a href="#model">Модель</a>
+      <a href="#sustain">Устойчивость</a>
+      <a href="#law">Право</a>
+      <a href="#risks">Риски</a>
+      <a href="#schedule">График</a>
+      <a href="#sources">Источники</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+
+<div class="hero">
+  <h1>Лунные РЗЭ</h1>
+  <p class="q">При каких условиях добыча редкоземельных элементов на Луне оправданна: для Земли или только для самой лунной инфраструктуры?</p>
+  <div class="chips">
+    <span class="chip">магистерский уровень</span>
+    <span class="chip">открытые данные</span>
+    <span class="chip">сценарии + Монте-Карло</span>
+    <span class="chip">экономика · инженерия · экология · право</span>
+  </div>
+  <p class="note">Все числа в модели ниже являются учебными допущениями, а не прогнозами и не данными о реальных запасах. Пометка <span class="tag check">[проверить]</span> означает, что утверждение нужно сверить с первоисточником до включения в работу.</p>
+</div>
+
+<section id="note">
+  <h2>Пояснительная записка</h2>
+  <p class="lead">О чём проект, зачем он нужен и что в итоге получается.</p>
+  <div class="doc">
+    <div>
+      <h3>Аннотация</h3>
+      <p>Проект исследует, при каких условиях добыча и переработка редкоземельных элементов (РЗЭ) на Луне может быть оправдана экономически, экологически и правово. Рассматриваются два варианта: возврат РЗЭ на Землю и использование на месте, в лунной инфраструктуре. Результат проекта: план добычи из шести фаз с критериями перехода, сценарная модель с вероятностной оценкой и иллюстративная 3D-модель добывающего комплекса.</p>
+
+      <h3>Актуальность</h3>
+      <ul>
+        <li>Земная добыча РЗЭ связана с отходами, кислотными растворами и радиоактивными примесями, а производство сосредоточено в небольшом числе стран <span class="tag check">[проверить]</span>.</li>
+        <li>Интерес государств и компаний к ресурсам Луны растёт, но прозрачных расчётов экономики такой добычи мало <span class="tag check">[проверить]</span>.</li>
+        <li>Нужна оценка, в которой факты отделены от допущений, а результат можно перепроверить.</li>
+      </ul>
+
+      <h3>Цель</h3>
+      <p>Определить условия, при которых добыча РЗЭ на Луне целесообразна, и построить воспроизводимую модель для сравнения сценариев.</p>
+
+      <h3>Задачи</h3>
+      <ol>
+        <li>Собрать открытые данные о содержании РЗЭ в лунном реголите и о цепочке добычи и переработки.</li>
+        <li>Описать план добычи по фазам с критериями перехода «идти / не идти».</li>
+        <li>Построить модель, задать диапазоны параметров и пометить каждое допущение.</li>
+        <li>Рассчитать оптимистичный, базовый и пессимистичный сценарии, провести анализ чувствительности и оценку методом Монте-Карло.</li>
+        <li>Оценить устойчивость по экологическим, экономическим, социальным и правовым критериям.</li>
+        <li>Сформулировать выводы: при каких значениях параметров добыча имеет смысл и для какого потребителя.</li>
+      </ol>
+
+      <h3>Объект и предмет исследования</h3>
+      <p><b>Объект:</b> ресурсная деятельность на Луне. <b>Предмет:</b> условия экономической, экологической и правовой целесообразности добычи РЗЭ.</p>
+
+      <h3>Что разработано</h3>
+      <ul>
+        <li><a href="#plan">План добычи</a> из шести фаз с критериями Go / No-Go.</li>
+        <li><a href="#model">Модель сценариев</a> с вероятностной оценкой и анализом чувствительности.</li>
+        <li><a href="#model3d">3D-модель</a>: Луна с районами KREEP и площадка добычи, где каждый элемент связан с параметром модели.</li>
+        <li><a href="#sustain">Критерии устойчивости</a> и <a href="#law">правовой анализ</a>.</li>
+      </ul>
+
+      <h3>Границы проекта</h3>
+      <p>Проект не доказывает наличие запасов, не заменяет технико-экономическое обоснование и не прогнозирует цены. Он показывает, какие значения параметров нужны, чтобы добыча имела смысл, и сколько неопределённости в каждом из них.</p>
+    </div>
+    <aside class="pass">
+      <h3>Паспорт проекта</h3>
+      <dl>
+        <div><dt>Направление</dt><dd>Космос: ресурсы и устойчивость</dd></div>
+        <div><dt>Уровень</dt><dd>Магистратура</dd></div>
+        <div><dt>Срок</dt><dd>12 недель</dd></div>
+        <div><dt>Ресурсы</dt><dd>Литература и открытые данные, при возможности консультация эксперта</dd></div>
+        <div><dt>Продукт</dt><dd>Текст работы, сценарная модель, 3D-иллюстрация, презентация</dd></div>
+        <div><dt>Принцип</dt><dd>Факты и допущения разделены; каждое число с источником или пометкой</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section id="model3d">
+  <h2>3D-модель комплекса</h2>
+  <p class="lead">Иллюстрация концепции, а не инженерный проект и не карта запасов. Вращайте модель, выбирайте точки и смотрите, какой параметр расчётной модели им соответствует.</p>
+  <div class="viewer">
+    <div class="v-bar">
+      <div class="seg" role="group" aria-label="Вид">
+        <button type="button" id="v_moon" aria-pressed="true">Луна</button>
+        <button type="button" id="v_site" aria-pressed="false">Площадка добычи</button>
+      </div>
+      <div class="v-opt">
+        <label><input type="checkbox" id="l1" checked><span id="l1t">Область KREEP</span></label>
+        <label><input type="checkbox" id="l2" checked><span id="l2t">Районы</span></label>
+        <label>Наклон <input type="range" id="tilt" min="0" max="100" value="50"></label>
+        <span class="v-zoom"><button type="button" id="z_out" aria-label="Отдалить">&minus;</button><button type="button" id="z_in" aria-label="Приблизить">+</button></span>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="cv" tabindex="0" aria-label="3D-модель. Стрелки влево и вправо вращают."></canvas>
+      <div class="pins" id="pins"></div>
+      <div class="v-hint">Перетащите, чтобы повернуть</div>
+      <div class="nogl" id="nogl" hidden>3D недоступно в этом браузере. Список элементов ниже работает.</div>
+    </div>
+    <div class="v-steps" id="steps"></div>
+    <div class="info" id="info" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="frame">
+  <h2>Исследовательская рамка</h2>
+  <p class="lead">Проект проверяет три гипотезы и строит воспроизводимую модель, в которой видно, какое допущение сколько весит в результате.</p>
+  <div class="stack">
+    <div class="box">
+      <h3>Исследовательский вопрос</h3>
+      <p>При каких технических, экономических и правовых условиях добыча РЗЭ на Луне даёт выигрыш по сравнению с земным производством и для какого потребителя: для Земли или для лунной базы?</p>
+    </div>
+    <div class="cols">
+      <div class="box">
+        <h3>Гипотезы</h3>
+        <ul>
+          <li><b>H1, экспорт.</b> Возврат РЗЭ на Землю не окупается, пока стоимость доставки 1 кг с Луны сопоставима с ценой 1 кг концентрата или выше неё. Проверяется расчётом.</li>
+          <li><b>H2, на месте.</b> Добыча для лунной базы может окупиться, если затраты делятся с другими ресурсами (вода, кислород, металлы) и есть реальный спрос на РЗЭ.</li>
+          <li><b>H3, среда.</b> Выигрыш для земных экосистем не очевиден и требует сравнения по LCA с учётом запусков <span class="tag check">[проверить методики]</span>.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Что известно и что нет</h3>
+        <ul>
+          <li><span class="tag fact">факт</span> Орбитальные приборы показали район повышенного содержания K, РЗЭ и P (KREEP), в основном в области Oceanus Procellarum и Imbrium <span class="tag check">[проверить границы]</span>.</li>
+          <li><span class="tag fact">факт</span> Образцы «Аполлонов» и «Чанъэ-5» дали данные о составе проб <span class="tag check">[проверить цифры]</span>.</li>
+          <li><span class="tag assume">допущение</span> Рудные тела, сопоставимые с земными месторождениями, не подтверждены <span class="tag check">[проверить]</span>.</li>
+          <li><span class="tag assume">допущение</span> Переработка без воды и при вакууме имеет низкую технологическую зрелость.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="plan">
+  <h2>План добычи по фазам</h2>
+  <p class="lead">Шесть фаз. Переход к следующей фазе разрешён только при выполнении критерия Go / No-Go, который берётся из модели ниже, а не из ожиданий.</p>
+  <div class="stack" style="gap:0">
+    <div class="phase">
+      <div class="id">Ф0</div>
+      <div>
+        <h3>Выбор района (кабинетная фаза)</h3>
+        <p>Картирование Th/KREEP по данным орбитальных гамма-спектрометров и камер LRO <span class="tag check">[проверить набор данных]</span>. Критерии района: содержание, освещённость, рельеф, удалённость от охраняемых мест.</p>
+        <div class="out"><b>Результат:</b> ранжированный список 2–3 районов с интервалом неопределённости содержания.</div>
+      </div>
+      <div class="gate"><b>Критерий перехода</b>Содержание оценено интервалом, а не одной цифрой; нижняя граница интервала не ниже порога безубыточности модели.</div>
+    </div>
+    <div class="phase">
+      <div class="id">Ф1</div>
+      <div>
+        <h3>Разведка на месте</h3>
+        <p>Автоматические аппараты со спектрометрами и бурением керна. Определяются содержание, минералы-носители РЗЭ (фосфаты и др. <span class="tag check">[проверить]</span>), геотехника реголита.</p>
+        <div class="out"><b>Результат:</b> подтверждённое содержание, форма нахождения РЗЭ, первая оценка ресурса.</div>
+      </div>
+      <div class="gate"><b>Критерий перехода</b>Измеренное содержание не ниже значения базового сценария; форма нахождения допускает обогащение сухими методами.</div>
+    </div>
+    <div class="phase">
+      <div class="id">Ф2</div>
+      <div>
+        <h3>Пилотная добыча и обогащение</h3>
+        <p>Малый масштаб, дистанционное управление. Экскавация, измельчение, сухая сепарация (магнитная, электростатическая <span class="tag check">[проверить применимость]</span>). Измеряются выход, энергия, износ, пыль.</p>
+        <div class="out"><b>Результат:</b> измеренные т/год, выход обогащения, удельная энергия.</div>
+      </div>
+      <div class="gate"><b>Критерий перехода</b>Измеренный выход не ниже допущения базового сценария; износ и пыль в пределах плана защиты среды.</div>
+    </div>
+    <div class="phase">
+      <div class="id">Ф3</div>
+      <div>
+        <h3>Переработка в концентрат или оксиды</h3>
+        <p>Получение продукта без воды: высокотемпературные и электрохимические схемы <span class="tag check">[проверить, зрелость низкая]</span>. Главная задача: замкнуть контур реагентов, иначе их придётся возить с Земли.</p>
+        <div class="out"><b>Результат:</b> массовый баланс реагентов, чистота продукта, энергобаланс.</div>
+      </div>
+      <div class="gate"><b>Критерий перехода</b>Потери реагентов малы настолько, что их доставка не меняет знак NPV в модели.</div>
+    </div>
+    <div class="phase">
+      <div class="id">Ф4</div>
+      <div>
+        <h3>Логистика и выбор рынка</h3>
+        <p>Развилка: использовать на месте или возвращать на Землю. Решение принимается по двум порогам из модели: безубыточная доставка (экспорт) и безубыточная ценность (на месте).</p>
+        <div class="out"><b>Результат:</b> выбранный сценарий поставки и контракт спроса или логистическая схема.</div>
+      </div>
+      <div class="gate"><b>Критерий перехода</b>Фактическая стоимость доставки ниже порога безубыточности, либо подтверждён спрос на месте не ниже расчётного.</div>
+    </div>
+    <div class="phase">
+      <div class="id">Ф5</div>
+      <div>
+        <h3>Закрытие и рекультивация</h3>
+        <p>Ограничение нарушенной площади, учёт хвостов, консервация оборудования, передача данных в открытый доступ. Планируется с первой фазы, а не после неё.</p>
+        <div class="out"><b>Результат:</b> отчёт о воздействии и состоянии района.</div>
+      </div>
+      <div class="gate"><b>Критерий перехода</b>Соответствие плану защиты среды и консультациям по ст. IX Договора по космосу.</div>
+    </div>
+  </div>
+</section>
+
+<section id="chain">
+  <h2>Технологическая цепочка</h2>
+  <p class="lead">В модели каждое звено представлено параметром, чтобы можно было видеть, где неопределённость наибольшая.</p>
+  <div class="flow" aria-label="Цепочка">
+    <span>Разведка</span><i>→</i><span>Добыча</span><i>→</i><span>Обогащение</span><i>→</i><span>Переработка</span><i>→</i><span>Хранение и доставка</span>
+  </div>
+  <div class="scroll" style="margin-top:1.5rem">
+    <table>
+      <thead><tr><th>Звено</th><th>Узкое место</th><th>Параметр в модели</th></tr></thead>
+      <tbody>
+        <tr><td>Разведка</td><td>Точность оценки содержания по орбитальным данным</td><td>Содержание РЗЭ, ppm (диапазон)</td></tr>
+        <tr><td>Добыча</td><td>Пыль, износ техники, энергия на экскавацию</td><td>Переработка реголита, т/год; OPEX</td></tr>
+        <tr><td>Обогащение</td><td>Нет воды, только сухие методы</td><td>Извлечение, %</td></tr>
+        <tr><td>Переработка</td><td>Реагенты, температура, низкая зрелость</td><td>CAPEX, OPEX, доля затрат на РЗЭ</td></tr>
+        <tr><td>Хранение и доставка</td><td>Стоимость 1 кг, масса, число запусков</td><td>Доставка, $/кг; в LCA выбросы запусков</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:.75rem">Сквозная зависимость: источник энергии (солнечный или ядерный, лунная ночь длится около 14 земных суток) <span class="tag check">[проверить]</span>.</p>
+</section>
+
+<section id="model">
+  <h2>Модель сценариев</h2>
+  <p class="lead">Выберите режим и сценарий, затем меняйте допущения. Результат, вероятностная оценка и чувствительность пересчитываются сразу.</p>
+
+  <div class="model">
+    <div class="m-ctl">
+      <div>
+        <div class="lbl">Режим поставки</div>
+        <div class="seg" role="group" aria-label="Режим поставки">
+          <button type="button" id="m_export" aria-pressed="true">На Землю</button>
+          <button type="button" id="m_insitu" aria-pressed="false">На месте (Луна)</button>
+        </div>
+      </div>
+      <div>
+        <div class="lbl">Сценарий <span id="custom" class="custom" hidden>· свои значения</span></div>
+        <div class="seg" role="group" aria-label="Сценарий">
+          <button type="button" id="p_opt" aria-pressed="false">Оптимистичный</button>
+          <button type="button" id="p_base" aria-pressed="true">Базовый</button>
+          <button type="button" id="p_pess" aria-pressed="false">Пессимистичный</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="m-out" aria-live="polite">
+      <div class="kpis">
+        <div class="kpi main">
+          <div class="l">Чистая приведённая стоимость (NPV)<span id="pill" class="pill"></span></div>
+          <div class="v" id="k_npv"></div>
+          <div class="s" id="k_npv_s"></div>
+        </div>
+        <div class="kpi"><div class="l">Производство РЗЭ</div><div class="v" id="k_prod"></div><div class="s" id="k_prod_s"></div></div>
+        <div class="kpi"><div class="l">Чистый поток в год</div><div class="v" id="k_net"></div><div class="s" id="k_net_s"></div></div>
+        <div class="kpi main"><div class="l" id="k_be_l"></div><div class="v" id="k_be"></div><div class="s" id="k_be_s"></div></div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+
+      <div>
+        <h3>Три сценария рядом</h3>
+        <div class="scroll"><table>
+          <thead><tr><th>Сценарий</th><th>NPV</th><th>Производство</th><th id="th_be"></th></tr></thead>
+          <tbody id="scen"></tbody>
+        </table></div>
+      </div>
+
+      <div>
+        <h3>Вероятностная оценка</h3>
+        <p class="small">Метод Монте-Карло, 3000 розыгрышей. Каждый параметр берётся из треугольного распределения: минимум и максимум задают пессимистичный и оптимистичный сценарии, мода — базовый. Параметры независимы, это упрощение.</p>
+        <div class="mc-top" style="margin-top:.75rem">
+          <div><div class="lbl">Вероятность NPV &gt; 0</div><div class="mc-big" id="mc_p"></div></div>
+          <div class="small" id="mc_q"></div>
+        </div>
+        <div class="hist" id="hist" role="img" aria-label="Распределение NPV"><b></b></div>
+        <div class="axis" id="axis1"></div>
+        <p class="small">Шкала NPV симметричная логарифмическая: ноль в центре, красные столбцы убыток, зелёные прибыль.</p>
+      </div>
+
+      <div>
+        <h3>Чувствительность</h3>
+        <p class="small">Каждый параметр поочерёдно переводится из базового значения в пессимистичное и оптимистичное, остальные остаются как на ползунках. Строки отсортированы по размаху.</p>
+        <div class="torn" id="torn"></div>
+        <div class="taxis"><span></span><div class="axis" id="axis2"></div></div>
+        <div class="legend"><span class="lb">значение пессимистичного сценария</span><span class="lg">значение оптимистичного</span><span class="lc">текущий NPV</span></div>
+      </div>
+    </div>
+
+    <div class="m-sld" id="sliders"></div>
+  </div>
+
+  <details>
+    <summary>Формулы и границы модели</summary>
+    <pre>Q = M · c · η            добыча РЗЭ, кг/год  (M, т/год → кг; c, ppm; η, доля)
+Экспорт:  выручка = Q · Цена;  логистика = Q · Доставка
+На месте: выручка = min(Q, Спрос) · Ценность;  логистика = 0
+CF  = выручка − логистика − OPEX · доля
+NPV = Σ CF / (1+r)^t  −  CAPEX · доля   (затраты в годах 0–2, эксплуатация с года 3)
+
+Безубыточная доставка = [AF · (Q·Цена − OPEX·доля) − PV(CAPEX·доля)] / (AF · Q)
+Безубыточная ценность = [AF · OPEX·доля + PV(CAPEX·доля)] / (AF · min(Q, Спрос))
+AF — сумма коэффициентов дисконтирования за годы эксплуатации.</pre>
+    <p class="small" style="margin-top:.75rem">Не учтены: налоги, инфляция, отказы оборудования, поэтапное наращивание мощности, корреляции параметров, стоимость запусков за пределами CAPEX и логистики, внешние эффекты. Доля затрат отражает методический выбор: насколько общая инфраструктура ISRU относится на РЗЭ. Для работы стоит провести расчёт при нескольких правилах распределения.</p>
+  </details>
+</section>
+
+<section id="sustain">
+  <h2>Критерии устойчивости</h2>
+  <p class="lead">Проект считается устойчивым, только если выполняются условия по всем четырём группам. Каждое условие отмечается как выполнено, частично или не выполнено, с источником оценки.</p>
+  <div class="scroll" style="margin-top:1.5rem">
+    <table>
+      <thead><tr><th>Группа</th><th>Индикаторы</th><th>Метод</th></tr></thead>
+      <tbody>
+        <tr><td>Экологические</td><td>Нарушенная площадь на 1 т РЗЭ; пыль и эжекта; хвосты; выбросы запусков на 1 кг РЗЭ; сравнение со следом земной добычи (кислоты, радиоактивные хвосты)</td><td>Оценка по масштабу из модели; LCA с границей «от колыбели до Земли» <span class="tag check">[проверить методики LCA для космоса]</span></td></tr>
+        <tr><td>Экономические</td><td>NPV, окупаемость, безубыточная доставка или ценность, вероятность NPV &gt; 0</td><td>Модель выше, сценарии, Монте-Карло, чувствительность</td></tr>
+        <tr><td>Социальные</td><td>Кто получает выгоду; доступ стран без собственных программ; устойчивость цепочек поставок; компетенции и занятость</td><td>Анализ заинтересованных сторон; 1–2 экспертных интервью</td></tr>
+        <tr><td>Правовые</td><td>Соответствие ст. II, VI, IX Договора по космосу; наличие национальной лицензии; охрана мест наследия и научно ценных районов</td><td>Сравнительный правовой анализ (раздел ниже)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cols" style="margin-top:1.25rem">
+    <div class="box"><h3>Что считать успехом по среде</h3><p>Проект подтверждает экологическое преимущество, только если полный след на 1 кг РЗЭ, включая запуски, ниже следа земного производства. Если расчёт этого не показывает, гипотеза H3 отвергается.</p></div>
+    <div class="box"><h3>Этические вопросы</h3><ul><li>Охрана мест высадок и других объектов наследия <span class="tag check">[проверить рекомендации]</span>.</li><li>Конфликт интересов: районы с водяным льдом важны и для науки, и для добычи.</li><li>Справедливое распределение выгод между странами.</li></ul></div>
+  </div>
+</section>
+
+<section id="law">
+  <h2>Правовой режим</h2>
+  <p class="lead">Добыча не даёт прав на территорию. Права на добытое определяются национальным правом и вызывают споры в толковании.</p>
+  <div class="scroll" style="margin-top:1.5rem">
+    <table>
+      <thead><tr><th>Источник</th><th>Суть</th><th>Что это значит для проекта</th></tr></thead>
+      <tbody>
+        <tr><td>Договор по космосу, 1967, ст. I–II</td><td>Исследование и использование свободно в интересах всех стран; национальное присвоение небесных тел запрещено.</td><td>Нельзя заявить права на район добычи; вопрос о праве собственности на добытое остаётся спорным.</td></tr>
+        <tr><td>Договор по космосу, ст. VI</td><td>Государство несёт ответственность за деятельность своих организаций, включая частные, и обязано разрешать её и постоянно контролировать.</td><td>Нужен государственный орган, выдающий лицензию, и план надзора.</td></tr>
+        <tr><td>Договор по космосу, ст. IX</td><td>Избегать вредного загрязнения и неблагоприятных изменений земной среды; при риске вредных помех проводить консультации.</td><td>Основание для плана защиты лунной среды и обмена данными о пыли и эжекте.</td></tr>
+        <tr><td>Соглашение о Луне, 1979</td><td>Луна и её ресурсы объявлены общим наследием человечества, предполагается международный режим добычи.</td><td>Участников мало, крупных космических держав среди них нет <span class="tag check">[проверить список]</span>; используется как аргумент в споре о распределении выгод.</td></tr>
+        <tr><td>Национальные законы: США (2015), Люксембург (2017), ОАЭ (2019), Япония (2021)</td><td>Допускают владение добытыми космическими ресурсами без заявления суверенитета над территорией <span class="tag check">[проверить даты и нормы]</span>.</td><td>Определяют, где получить лицензию; различия подходов сравниваются в работе.</td></tr>
+        <tr><td>Соглашения «Артемида», 2020</td><td>Политическое соглашение участников, затрагивает добычу ресурсов и «зоны безопасности» <span class="tag check">[проверить формулировки и список участников]</span>.</td><td>Практический режим координации; зоны безопасности дискуссионны.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="risks">
+  <h2>Риски и ограничения</h2>
+  <div class="scroll" style="margin-top:1.5rem">
+    <table>
+      <thead><tr><th>Риск</th><th>Уровень</th><th>Как снижается</th></tr></thead>
+      <tbody>
+        <tr><td>Нет подтверждённых запасов и данных о форме нахождения РЗЭ</td><td><span class="pl hi">высокий</span></td><td>Диапазоны вместо точек; нижняя граница содержания как условие Go / No-Go</td></tr>
+        <tr><td>Переработка без воды слабо отработана</td><td><span class="pl hi">высокий</span></td><td>Явный параметр потерь реагентов; чувствительность к CAPEX и выходу</td></tr>
+        <tr><td>Допущения модели выбраны под желаемый результат</td><td><span class="pl md">средний</span></td><td>Диапазоны фиксируются до расчёта и обосновываются источниками; все числа помечены</td></tr>
+        <tr><td>Правовая неопределённость прав на добытое</td><td><span class="pl md">средний</span></td><td>Сравнительный анализ режимов; сценарий с ограничением прав</td></tr>
+        <tr><td>Узость данных по LCA для космоса</td><td><span class="pl md">средний</span></td><td>Явные границы системы; оценка по порядку величины с интервалом</td></tr>
+        <tr><td>Нет лабораторной проверки</td><td><span class="pl lo">известен</span></td><td>Работа остаётся кабинетной; результат формулируется как условия, а не как проект установки</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:.75rem">Учебная модель не заменяет технико-экономическое обоснование и инженерную проработку.</p>
+</section>
+
+<section id="schedule">
+  <h2>План исследования, 12 недель</h2>
+  <div class="scroll" style="margin-top:1.5rem">
+    <table>
+      <thead><tr><th>Недели</th><th>Работа</th><th>Результат</th></tr></thead>
+      <tbody>
+        <tr><td>1–2</td><td>Рамка, вопросы, обзор литературы и данных</td><td>Матрица источников, список [проверить]</td></tr>
+        <tr><td>3–4</td><td>Фаза Ф0: выбор районов по открытым данным</td><td>Карта и таблица районов с интервалами</td></tr>
+        <tr><td>5–6</td><td>Модель v1: параметры, диапазоны, формулы</td><td>Работающая модель, паспорт допущений</td></tr>
+        <tr><td>7</td><td>Калибровка диапазонов по литературе</td><td>Каждое число с источником или пометкой</td></tr>
+        <tr><td>8</td><td>Монте-Карло, чувствительность, правила распределения затрат</td><td>Графики и таблицы сценариев</td></tr>
+        <tr><td>9</td><td>LCA-оценка порядка величины, критерии устойчивости</td><td>Матрица устойчивости</td></tr>
+        <tr><td>10</td><td>Правовой анализ, 1–2 экспертных интервью</td><td>Таблица режимов, выводы интервью</td></tr>
+        <tr><td>11</td><td>Текст работы, оформление, проверка пометок [проверить]</td><td>Полный текст</td></tr>
+        <tr><td>12</td><td>Защита: презентация и демонстрация модели</td><td>Презентация, ссылка на модель</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:.75rem">Бюджет: литература и открытые данные бесплатны; консультация эксперта и печать оцениваются отдельно.</p>
+</section>
+
+<section id="sources">
+  <h2>Где брать данные</h2>
+  <p class="lead">Конкретные публикации студент находит и проверяет сам. Здесь перечислены места, где искать, без выдуманных ссылок на статьи.</p>
+  <div class="cols" style="margin-top:1.5rem">
+    <div class="box">
+      <h3>Данные и обзоры</h3>
+      <ul>
+        <li>NASA Planetary Data System, Geosciences Node: данные Lunar Prospector, LRO. <a href="https://pds-geosciences.wustl.edu/" target="_blank" rel="noopener">pds-geosciences.wustl.edu</a></li>
+        <li>Архивы данных программы «Чанъэ» (CNSA) <span class="tag check">[проверить доступность]</span>.</li>
+        <li>USGS: цены и объёмы по редкоземельным элементам. <a href="https://www.usgs.gov/" target="_blank" rel="noopener">usgs.gov</a></li>
+        <li>Обзоры по ISRU и космической экономике агентств NASA и ESA.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Право</h3>
+      <ul>
+        <li>Тексты договоров: UNOOSA. <a href="https://www.unoosa.org/" target="_blank" rel="noopener">unoosa.org</a></li>
+        <li>Тексты национальных законов в официальных публикациях государств.</li>
+        <li>Текст соглашений «Артемида»: сайт NASA. <a href="https://www.nasa.gov/" target="_blank" rel="noopener">nasa.gov</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Учебный проект. Все числовые значения модели являются допущениями. Версия страницы: декабрь 2026.
+</footer>
+
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var MINUS='−';
+var nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0});
+
+/* параметры: k, имя, единица, диапазон ползунка, логарифмическая ли шкала, режимы, подсказка */
+var P=[
+ {k:'ore',  name:'Переработка реголита', unit:'т/год', min:1000, max:100000, log:1, mode:'both', hint:'Масштаб установки. Допущение.'},
+ {k:'ppm',  name:'Содержание РЗЭ в руде (оксиды)', unit:'ppm', min:100, max:3000, log:0, mode:'both', hint:'Допущение 100–3000 ppm. Проверить по образцам и орбитальным данным.'},
+ {k:'yield',name:'Извлечение в концентрат', unit:'%', min:10, max:80, log:0, dp:0, mode:'both', hint:'Доля РЗЭ, дошедшая до продукта.'},
+ {k:'price',name:'Цена концентрата РЗЭ на Земле', unit:'$/кг', min:10, max:2000, log:1, mode:'export', hint:'Средневзвешенная цена смеси. У отдельных тяжёлых РЗЭ выше. Проверить по USGS.'},
+ {k:'deliv',name:'Доставка Луна → Земля', unit:'$/кг', min:1000, max:1000000, log:1, mode:'export', hint:'Полная стоимость возврата 1 кг. Допущение.'},
+ {k:'val',  name:'Ценность на месте', unit:'$/кг', min:20000, max:1000000, log:1, mode:'insitu', hint:'Сколько стоила бы доставка 1 кг с Земли на поверхность Луны.'},
+ {k:'dem',  name:'Спрос на Луне', unit:'кг/год', min:20, max:5000, log:1, mode:'insitu', hint:'Реальный годовой спрос лунной инфраструктуры. Ключевое допущение.'},
+ {k:'capex',name:'Капитальные затраты комплекса', unit:'млрд $', min:0.5, max:20, log:0, dp:1, mode:'both', hint:'Весь комплекс ISRU, не только РЗЭ. Затраты распределены на три года.'},
+ {k:'opex', name:'Операционные затраты комплекса', unit:'млн $/год', min:10, max:500, log:0, dp:0, mode:'both', hint:'Весь комплекс в год.'},
+ {k:'share',name:'Доля затрат, относимая на РЗЭ', unit:'%', min:5, max:100, log:0, dp:0, mode:'both', hint:'Если комплекс общий (вода, кислород, металлы), на РЗЭ ложится часть.'},
+ {k:'r',    name:'Ставка дисконтирования', unit:'%', min:5, max:20, log:0, dp:0, mode:'both', hint:'Для рискованных проектов выше.'},
+ {k:'life', name:'Срок эксплуатации', unit:'лет', min:5, max:25, log:0, dp:0, mode:'both', hint:'Лет работы после трёх лет создания.'}
+];
+var PRE={
+ opt: {ore:50000,ppm:1500,yield:70,price:300,deliv:5000,  val:300000,dem:2000,capex:1.5,opex:40, share:10,r:8, life:15},
+ base:{ore:10000,ppm:800, yield:45,price:80, deliv:100000,val:200000,dem:500, capex:4,  opex:120,share:25,r:10,life:12},
+ pess:{ore:2000, ppm:300, yield:20,price:30, deliv:500000,val:100000,dem:100, capex:10, opex:300,share:60,r:15,life:8}
+};
+var NAMES={opt:'Оптимистичный',base:'Базовый',pess:'Пессимистичный'};
+var mode='export', preset='base', S={};
+var AX=Math.asinh(1000);
+function $(id){return document.getElementById(id);}
+
+function rnd(d,v){
+ if(d.dp!==undefined) return +v.toFixed(d.dp);
+ var m=Math.pow(10,Math.floor(Math.log10(Math.abs(v)))-1);
+ return Math.round(v/m)*m;
+}
+function toPos(d,v){return d.log?Math.log(v/d.min)/Math.log(d.max/d.min)*1000:(v-d.min)/(d.max-d.min)*1000;}
+function fromPos(d,pos){var t=pos/1000;return rnd(d,d.log?d.min*Math.pow(d.max/d.min,t):d.min+t*(d.max-d.min));}
+function fmtNum(v){return nf.format(Math.round(v));}
+function fmtVal(d,v){return d.dp===1?v.toFixed(1).replace('.',','):fmtNum(v);}
+function fmtM(vM){
+ var s=vM<0?MINUS:'',a=Math.abs(vM);
+ if(a>=1000) return s+(a/1000).toFixed(a>=10000?0:1).replace('.',',')+' млрд $';
+ if(a>=1) return s+nf.format(Math.round(a))+' млн $';
+ return s+nf.format(Math.round(a*1000))+' тыс. $';
+}
+function fmtR(r){return r>=10?nf.format(Math.round(r)):r.toFixed(1).replace('.',',');}
+
+/* ядро модели */
+function calc(p,m){
+ var r=p.r/100,L=Math.round(p.life),af=0,cf=0,t;
+ for(t=3;t<3+L;t++) af+=Math.pow(1+r,-t);
+ for(t=0;t<3;t++) cf+=Math.pow(1+r,-t);
+ var share=p.share/100;
+ var capexPV=p.capex*1e9*share/3*cf;
+ var opex=p.opex*1e6*share;
+ var prod=p.ore*1000*p.ppm*1e-6*p.yield/100;
+ var sold,rev,logi;
+ if(m==='export'){sold=prod;rev=prod*p.price;logi=prod*p.deliv;}
+ else{sold=Math.min(prod,p.dem);rev=sold*p.val;logi=0;}
+ var net=rev-logi-opex;
+ var npv=af*net-capexPV;
+ var be=null;
+ if(m==='export'){be=prod>0?(af*(prod*p.price-opex)-capexPV)/(af*prod):null;}
+ else{be=sold>0?(af*opex+capexPV)/(af*sold):null;}
+ return {prod:prod,sold:sold,rev:rev,logi:logi,opex:opex,net:net,npv:npv,be:be,capexTotal:p.capex*1e9*share};
+}
+
+/* Монте-Карло */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function tri(a,c,b,u){
+ if(!(b>a)) return c;
+ var F=(c-a)/(b-a);
+ return u<F?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c));
+}
+var mcCache={};
+function runMC(m){
+ if(mcCache[m]) return mcCache[m];
+ var rand=rng(20261204),N=3000,out=[],i;
+ for(i=0;i<N;i++){
+  var p={};
+  P.forEach(function(d){
+   var lo=Math.min(PRE.opt[d.k],PRE.pess[d.k]),hi=Math.max(PRE.opt[d.k],PRE.pess[d.k]),mo=PRE.base[d.k];
+   p[d.k]=d.log?Math.exp(tri(Math.log(lo),Math.log(mo),Math.log(hi),rand())):tri(lo,mo,hi,rand());
+  });
+  out.push(calc(p,m).npv/1e6);
+ }
+ out.sort(function(a,b){return a-b;});
+ var q=function(f){return out[Math.min(N-1,Math.floor(f*N))];};
+ var B=30,bins=[],pos=0;
+ for(i=0;i<B;i++) bins.push(0);
+ out.forEach(function(v){
+  if(v>0) pos++;
+  var t=(Math.asinh(v/100)+AX)/(2*AX);
+  var k=Math.max(0,Math.min(B-1,Math.floor(t*B)));
+  bins[k]++;
+ });
+ mcCache[m]={pos:pos/N,p10:q(0.1),p50:q(0.5),p90:q(0.9),bins:bins};
+ return mcCache[m];
+}
+
+/* оси */
+function posPct(vM){var t=(Math.asinh(vM/100)+AX)/(2*AX);return Math.max(0,Math.min(1,t))*100;}
+var TICKS=[[-10000,MINUS+'10 млрд'],[-1000,MINUS+'1 млрд'],[0,'0'],[1000,'+1 млрд'],[10000,'+10 млрд']];
+function axisHTML(){return TICKS.map(function(t){return '<span style="left:'+posPct(t[0]).toFixed(2)+'%">'+t[1]+'</span>';}).join('');}
+
+/* построение элементов */
+function buildSliders(){
+ var host=$('sliders');
+ P.forEach(function(d){
+  var w=document.createElement('div');
+  w.className='ctl';w.id='w_'+d.k;
+  w.innerHTML='<div class="ctl-h"><label for="s_'+d.k+'">'+d.name+'</label><output id="o_'+d.k+'" for="s_'+d.k+'"></output></div>'+
+   '<input type="range" id="s_'+d.k+'" min="0" max="1000" step="1"><div class="ctl-f">'+d.hint+'</div>';
+  host.appendChild(w);
+  w.querySelector('input').addEventListener('input',function(e){
+   S[d.k]=fromPos(d,+e.target.value);
+   setPresetBtn(null);
+   render();
+  });
+ });
+}
+function syncSliders(){
+ P.forEach(function(d){
+  $('s_'+d.k).value=Math.round(toPos(d,S[d.k]));
+  $('o_'+d.k).textContent=fmtVal(d,S[d.k])+' '+d.unit;
+  $('w_'+d.k).hidden=!(d.mode==='both'||d.mode===mode);
+ });
+}
+function setPresetBtn(name){
+ preset=name;
+ ['opt','base','pess'].forEach(function(n){$('p_'+n).setAttribute('aria-pressed',String(n===name));});
+ $('custom').hidden=name!==null;
+}
+function applyPreset(name){
+ P.forEach(function(d){S[d.k]=PRE[name][d.k];});
+ setPresetBtn(name);
+ render();
+}
+function setMode(m){
+ mode=m;
+ $('m_export').setAttribute('aria-pressed',String(m==='export'));
+ $('m_insitu').setAttribute('aria-pressed',String(m==='insitu'));
+ render();
+}
+
+/* вывод */
+function verdictHTML(R){
+ var h='',ok=R.npv>0;
+ if(mode==='export'){
+  var ratio=S.deliv/S.price;
+  h+='<p>'+(ok?'NPV положительный. ':'NPV отрицательный. ')+'Доставка 1 кг с Луны ('+fmtNum(S.deliv)+' $/кг) '+
+   (ratio>=1?'в '+fmtR(ratio)+' раз выше':'составляет '+Math.round(ratio*100)+'% от')+' цены 1 кг концентрата ('+fmtNum(S.price)+' $/кг).</p>';
+  if(R.be!==null && R.be>0) h+='<p>Чтобы выйти на ноль при прочих равных, доставка должна стоить не более '+fmtNum(R.be)+' $/кг.</p>';
+  else h+='<p>Даже бесплатная доставка не покрывает затраты комплекса: проблема в масштабе, содержании или затратах, а не в логистике.</p>';
+ }else{
+  var lim=R.prod>S.dem?'Ограничивает спрос: произведено '+fmtNum(R.prod)+' кг/год, востребовано '+fmtNum(S.dem)+' кг/год.':'Ограничивает добыча: произведено '+fmtNum(R.prod)+' кг/год при спросе '+fmtNum(S.dem)+' кг/год.';
+  h+='<p>'+(ok?'NPV положительный. ':'NPV отрицательный. ')+lim+'</p>';
+  if(R.be!==null) h+='<p>Для NPV = 0 при прочих равных нужна ценность не ниже '+fmtNum(R.be)+' $/кг (сейчас '+fmtNum(S.val)+' $/кг). На результат сильно влияет доля затрат на РЗЭ ('+S.share+'%).</p>';
+ }
+ return h;
+}
+function render(){
+ syncSliders();
+ var R=calc(S,mode),ok=R.npv>0;
+ $('k_npv').textContent=fmtM(R.npv/1e6);
+ $('k_npv').className='v '+(ok?'pos':'neg');
+ var pill=$('pill');pill.textContent=ok?'NPV > 0':'NPV < 0';pill.className='pill '+(ok?'pos':'neg');
+ $('k_npv_s').textContent='Дисконтирование '+S.r+'%, эксплуатация '+S.life+' лет, затраты на РЗЭ '+S.share+'% от комплекса.';
+ $('k_prod').textContent=fmtNum(R.prod)+' кг/год';
+ $('k_prod_s').textContent=mode==='export'?'Вся продукция идёт на Землю':'Используется '+fmtNum(R.sold)+' кг/год';
+ $('k_net').textContent=fmtM(R.net/1e6)+'/год';
+ $('k_net_s').textContent='Выручка '+fmtM(R.rev/1e6)+', логистика '+fmtM(R.logi/1e6)+', затраты '+fmtM(R.opex/1e6);
+ $('k_be_l').textContent=mode==='export'?'Безубыточная доставка':'Безубыточная ценность на месте';
+ if(R.be!==null && R.be>0){
+  $('k_be').textContent=fmtNum(R.be)+' $/кг';
+  $('k_be_s').textContent='Сейчас: '+fmtNum(mode==='export'?S.deliv:S.val)+' $/кг'+(R.net>0?'. Простая окупаемость около '+(R.capexTotal/R.net).toFixed(1).replace('.',',')+' лет после запуска.':'. Простая окупаемость: нет, чистый поток не положителен.');
+ }else{
+  $('k_be').textContent='недостижима';
+  $('k_be_s').textContent='Даже при нулевой доставке NPV не выходит в плюс при этих допущениях.';
+ }
+ $('verdict').innerHTML=verdictHTML(R);
+
+ /* три сценария */
+ $('th_be').textContent=mode==='export'?'Безуб. доставка':'Безуб. ценность';
+ $('scen').innerHTML=['opt','base','pess'].map(function(n){
+  var x=calc(PRE[n],mode);
+  return '<tr><td>'+NAMES[n]+'</td><td class="'+(x.npv>0?'pos':'neg')+'">'+fmtM(x.npv/1e6)+'</td><td>'+fmtNum(x.prod)+' кг/год</td><td>'+(x.be!==null&&x.be>0?fmtNum(x.be)+' $/кг':'недостижима')+'</td></tr>';
+ }).join('');
+
+ /* Монте-Карло */
+ var mc=runMC(mode),pp=mc.pos*100;
+ $('mc_p').textContent=(pp===0?'0':pp<10?pp.toFixed(1).replace('.',','):Math.round(pp))+' %';
+ $('mc_q').innerHTML='P10 '+fmtM(mc.p10)+'<br>Медиана '+fmtM(mc.p50)+'<br>P90 '+fmtM(mc.p90);
+ var mx=Math.max.apply(null,mc.bins),B=mc.bins.length;
+ $('hist').innerHTML='<b></b>'+mc.bins.map(function(c,i){
+  return '<i class="'+(i<B/2?'n':'p')+'" style="height:'+Math.max(1,c/mx*100).toFixed(1)+'%"></i>';
+ }).join('');
+ $('axis1').innerHTML=axisHTML();
+
+ /* торнадо */
+ var cur=posPct(R.npv/1e6),rows=[];
+ P.forEach(function(d){
+  if(!(d.mode==='both'||d.mode===mode)) return;
+  var a=Object.assign({},S),b=Object.assign({},S);
+  a[d.k]=PRE.pess[d.k];b[d.k]=PRE.opt[d.k];
+  var pa=posPct(calc(a,mode).npv/1e6),pb=posPct(calc(b,mode).npv/1e6);
+  rows.push({d:d,pa:pa,pb:pb,span:Math.abs(pa-pb)});
+ });
+ rows.sort(function(x,y){return y.span-x.span;});
+ $('torn').innerHTML=rows.map(function(r){
+  function seg(p,cls){var l=Math.min(p,cur),w=Math.abs(p-cur);return '<i class="'+cls+'" style="left:'+l.toFixed(2)+'%;width:'+w.toFixed(2)+'%"></i>';}
+  return '<div class="tr"><div class="tl">'+r.d.name+'</div><div class="tt">'+seg(r.pa,'bad')+seg(r.pb,'good')+'<b class="z"></b><b class="c" style="left:'+cur.toFixed(2)+'%"></b></div></div>';
+ }).join('');
+ $('axis2').innerHTML=axisHTML();
+}
+
+buildSliders();
+$('m_export').addEventListener('click',function(){setMode('export');});
+$('m_insitu').addEventListener('click',function(){setMode('insitu');});
+['opt','base','pess'].forEach(function(n){$('p_'+n).addEventListener('click',function(){applyPreset(n);});});
+applyPreset('base');
+})();
+</script>
+<script>
+/* 3D: Луна с районами KREEP и площадка добычи */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+var stage=$('stage'),cv=$('cv'),pinsEl=$('pins'),info=$('info'),stepsEl=$('steps'),noglEl=$('nogl');
+var tiltEl=$('tilt'),l1=$('l1'),l2=$('l2');
+var reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+var REGIONS=[
+ {tag:'А',name:'Район А: северо-запад Oceanus Procellarum',phase:'Ф0',lat:23,lon:-47,
+  text:'Часть обширной области KREEP на видимой стороне. Кандидат для картирования по орбитальным данным. Положение схематично, содержание РЗЭ здесь предстоит оценить.',
+  param:'Содержание РЗЭ в руде, ppm (диапазон)'},
+ {tag:'Б',name:'Район Б: окрестности Fra Mauro',phase:'Ф0',lat:-3.7,lon:-17.5,
+  text:'Район посадки «Аполлона-14», где отобраны образцы с признаками KREEP. Удобен тем, что есть реальные образцы для калибровки диапазонов.',
+  param:'Содержание РЗЭ в руде, ppm; калибровка по образцам'}
+];
+var SPOTS=[
+ {tag:'1',name:'Карьер и экскаватор',phase:'Ф2',pos:[-9,2.4,-4],foc:[-8,0,-3],
+  text:'Роторный экскаватор снимает поверхностный слой реголита по дистанционной команде. Защитный вал ограничивает разлёт пыли. Пилотная фаза измеряет, сколько тонн в год реально перерабатывается.',
+  param:'Переработка реголита, т/год; операционные затраты'},
+ {tag:'2',name:'Обогащение',phase:'Ф2',pos:[-3,3,-3],foc:[-3,0,-3],
+  text:'Сухая сепарация без воды (магнитная, электростатическая) повышает долю РЗЭ в потоке. Применимость нужно проверить. Хвосты уходят в отвал.',
+  param:'Извлечение в концентрат, %'},
+ {tag:'3',name:'Переработка',phase:'Ф3',pos:[3,3,-3],foc:[3,0,-3],
+  text:'Высокотемпературный модуль получает концентрат или оксиды без воды. Зрелость технологий низкая. Радиаторы сбрасывают тепло. Главный вопрос: замкнут ли контур реагентов.',
+  param:'Капитальные затраты, доля затрат на РЗЭ, потери реагентов'},
+ {tag:'4',name:'Площадка отправки',phase:'Ф4',pos:[9,3.7,6],foc:[9,0,5],
+  text:'Склад готового продукта и посадочная площадка. Продукт уходит на Землю или передаётся лунной базе. Для возврата на Землю модель требует доставки дешевле порога безубыточности.',
+  param:'Доставка Луна → Земля, $/кг'},
+ {tag:'5',name:'Лунная база',phase:'Ф4',pos:[-13,3.4,6],foc:[-12,0,6],
+  text:'Потребитель на месте. Спрос на РЗЭ у базы может составлять от десятков килограммов до нескольких тонн в год. Это ключевое допущение и главный предел выручки в режиме «на месте».',
+  param:'Спрос на Луне, кг/год; ценность на месте, $/кг'},
+ {tag:'6',name:'Энергия',phase:'Ф2–Ф3',pos:[-4,2.1,8],foc:[-4,0,9],
+  text:'Солнечное поле питает комплекс днём. Лунная ночь длится около 14 земных суток, поэтому нужны накопители или другой источник энергии.',
+  param:'Капитальные и операционные затраты комплекса'},
+ {tag:'7',name:'Хвосты и вал',phase:'Ф5',pos:[-3,2.3,-8],foc:[-4,0,-7],
+  text:'Отвалы и защитный вал. Площадь нарушения и поведение пыли входят в экологические критерии. План рекультивации закладывается с первой фазы.',
+  param:'Нарушенная площадь, пыль, хвосты (критерии устойчивости)'}
+];
+var INTRO={
+ moon:'<h3>Луна, видимая сторона</h3><p>Схематичная модель. Тёплое пятно показывает область повышенного содержания KREEP (калий, РЗЭ, фосфор), границы условные <span class="tag check">[проверить по картам]</span>. Точки А и Б обозначают кандидатные районы для фазы Ф0. Выберите точку или перетащите модель.</p>',
+ site:'<h3>Комплекс добычи, концепция</h3><p>Цепочка «добыча → обогащение → переработка → отправка». Оранжевые частицы показывают поток материала. Выберите элемент, чтобы увидеть, какой параметр расчётной модели он представляет.</p>'
+};
+
+var view='moon',sel=-1,vis=true,auto=!reduce,ok=false,pinsOn=true,flowOn=true,kreepOn=true;
+var renderer,camMoon,camSite,scMoon,scSite,moonGroup,kreepMesh,flowLine,exc,wheel;
+var flowParts=[],flowPts=[],flowCum=[0],flowTotal=0,flowTime=0,excAng=0.6;
+var tr={y:null,x:null};
+var orb={az:.9,el:.5,dist:32,tx:0,ty:0,tz:0},orbT={dist:32,tx:0,ty:0,tz:0};
+var pinObjs=[];
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function mrng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mkNoise(seed,size){
+ var r=mrng(seed),g=new Float32Array(size*size),i;
+ for(i=0;i<g.length;i++) g[i]=r();
+ return function(x,y){
+  x-=Math.floor(x);y-=Math.floor(y);
+  var fx=x*size,fy=y*size,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0;
+  tx=tx*tx*(3-2*tx);ty=ty*ty*(3-2*ty);
+  var x1=(x0+1)%size,y1=(y0+1)%size;x0%=size;y0%=size;
+  var a=g[y0*size+x0],b=g[y0*size+x1],c=g[y1*size+x0],d=g[y1*size+x1];
+  return a+(b-a)*tx+(c-a)*ty+(a-b-c+d)*tx*ty;
+ };
+}
+function ll2v(lat,lon,r){
+ var u=(lon+180)/360,v=(90-lat)/180;
+ return new THREE.Vector3(-Math.cos(2*Math.PI*u)*Math.sin(Math.PI*v),Math.cos(Math.PI*v),Math.sin(2*Math.PI*u)*Math.sin(Math.PI*v)).multiplyScalar(r||1);
+}
+
+/* текстуры Луны */
+var MARIA=[[35,-17,15],[28,18,9],[8,31,11],[20,-50,24],[17,59,6],[-21,-15,9],[-4,52,8],[-24,-39,6],[-8,-62,5],[60,-5,8]];
+function blob(ctx,W,H,lat,lon,rx,ry,stops){
+ var cx=(lon+180)/360*W,cy=(90-lat)/180*H;
+ var sx=rx/360*W/Math.max(.35,Math.cos(lat*Math.PI/180)),sy=ry/180*H;
+ ctx.save();ctx.translate(cx,cy);ctx.scale(sx,sy);
+ var g=ctx.createRadialGradient(0,0,0,0,0,1);
+ stops.forEach(function(s){g.addColorStop(s[0],s[1]);});
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function moonTex(){
+ var W=1024,H=512,c=document.createElement('canvas');c.width=W;c.height=H;
+ var x=c.getContext('2d'),img=x.createImageData(W,H),d=img.data;
+ var n1=mkNoise(11,16),n2=mkNoise(23,48),n3=mkNoise(37,128),n4=mkNoise(41,256);
+ for(var j=0;j<H;j++){var v=j/H;for(var i=0;i<W;i++){
+  var u=i/W,t=n1(u,v)*.4+n2(u,v)*.3+n3(u,v)*.2+n4(u,v)*.1;
+  var g=Math.round(100+t*90),k=(j*W+i)*4;
+  d[k]=g+4;d[k+1]=g+2;d[k+2]=g-4;d[k+3]=255;
+ }}
+ x.putImageData(img,0,0);
+ MARIA.forEach(function(m){
+  var r=m[2];
+  blob(x,W,H,m[0],m[1],r,r*.9,[[0,'rgba(36,38,44,.78)'],[.65,'rgba(36,38,44,.58)'],[1,'rgba(36,38,44,0)']]);
+ });
+ var rnd=mrng(77),n;
+ for(n=0;n<900;n++){
+  var cu=rnd()*W,cvv=rnd()*H,lat=90-cvv/H*180,rr=2+Math.pow(rnd(),3)*15;
+  var sx=1/Math.max(.35,Math.cos(lat*Math.PI/180));
+  x.save();x.translate(cu,cvv);x.scale(sx,1);
+  var gr=x.createRadialGradient(0,0,0,0,0,rr);
+  gr.addColorStop(0,'rgba(20,20,22,.30)');gr.addColorStop(.8,'rgba(20,20,22,.12)');gr.addColorStop(1,'rgba(20,20,22,0)');
+  x.fillStyle=gr;x.beginPath();x.arc(0,0,rr,0,Math.PI*2);x.fill();
+  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=1;x.beginPath();x.arc(0,0,rr*.85,0,Math.PI*2);x.stroke();
+  x.restore();
+ }
+ return new THREE.CanvasTexture(c);
+}
+function kreepTex(){
+ var W=1024,H=512,c=document.createElement('canvas');c.width=W;c.height=H;
+ var x=c.getContext('2d');
+ blob(x,W,H,18,-38,42,28,[[0,'rgba(226,150,70,.62)'],[.55,'rgba(226,150,70,.38)'],[1,'rgba(226,150,70,0)']]);
+ blob(x,W,H,-4,-17,16,12,[[0,'rgba(226,150,70,.5)'],[1,'rgba(226,150,70,0)']]);
+ return new THREE.CanvasTexture(c);
+}
+
+function buildMoon(){
+ scMoon=new THREE.Scene();
+ camMoon=new THREE.PerspectiveCamera(38,1,.1,100);camMoon.position.set(0,0,3.3);
+ moonGroup=new THREE.Group();
+ moonGroup.add(new THREE.Mesh(new THREE.SphereGeometry(1,64,48),new THREE.MeshStandardMaterial({map:moonTex(),roughness:1,metalness:0})));
+ kreepMesh=new THREE.Mesh(new THREE.SphereGeometry(1.004,64,48),new THREE.MeshBasicMaterial({map:kreepTex(),transparent:true,depthWrite:false}));
+ moonGroup.add(kreepMesh);
+ REGIONS.forEach(function(r){r.v=ll2v(r.lat,r.lon,1.02);});
+ moonGroup.rotation.y=-Math.PI/2;
+ scMoon.add(moonGroup);
+ var rnd=mrng(5),pts=[],i;
+ for(i=0;i<700;i++){
+  var a=rnd()*Math.PI*2,b=Math.acos(2*rnd()-1);
+  pts.push(30*Math.sin(b)*Math.cos(a),30*Math.cos(b),30*Math.sin(b)*Math.sin(a));
+ }
+ var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+ scMoon.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xcfd8e0,size:.09,sizeAttenuation:true})));
+ var sun=new THREE.DirectionalLight(0xffffff,1.35);sun.position.set(3,2,4);scMoon.add(sun);
+ scMoon.add(new THREE.AmbientLight(0x7a8794,.6));
+}
+
+/* площадка добычи */
+var nG=mkNoise(5,64);
+var CR=[[10,-9,2.6,.5],[-15,-9,2,.4],[16,10,3,.5],[-20,2,3.4,.6],[2,-14,2.2,.4],[22,-4,2.5,.4]];
+function groundH(x,z){
+ var fl=clamp((Math.hypot(x,z-1)-14)/10,.15,1);
+ var h=((nG(x*.02+.3,z*.02+.6)-.5)*.5+(nG(x*.11,z*.11)-.5)*.14+(nG(x*.4,z*.4)-.5)*.05)*fl;
+ var d=Math.hypot(x+9,z+4);
+ if(d<4.6){var t=1-d/4.6;h-=1.3*t*t*(3-2*t);}
+ CR.forEach(function(c){var dd=Math.hypot(x-c[0],z-c[1]);if(dd<c[2]){var tt=1-dd/c[2];h-=c[3]*tt*tt*(3-2*tt);}});
+ return h;
+}
+function M(geo,col,opt){
+ var m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial(Object.assign({color:col,roughness:.85,metalness:.1,flatShading:true},opt||{})));
+ m.castShadow=true;m.receiveShadow=true;return m;
+}
+function at(m,x,y,z){m.position.set(x,y,z);return m;}
+function buildSite(){
+ scSite=new THREE.Scene();
+ scSite.fog=new THREE.Fog(0x090d11,38,70);
+ camSite=new THREE.PerspectiveCamera(42,1,.1,200);
+ scSite.add(new THREE.AmbientLight(0x6b7b8c,.55));
+ var sun=new THREE.DirectionalLight(0xfff3e0,1.5);sun.position.set(-18,13,10);sun.castShadow=true;
+ sun.shadow.mapSize.set(1024,1024);
+ var sc=sun.shadow.camera;sc.left=-26;sc.right=26;sc.top=26;sc.bottom=-26;sc.near=1;sc.far=90;
+ scSite.add(sun);
+
+ var geo=new THREE.PlaneGeometry(90,90,150,150);geo.rotateX(-Math.PI/2);
+ var p=geo.attributes.position,i;
+ for(i=0;i<p.count;i++) p.setY(i,groundH(p.getX(i),p.getZ(i)));
+ geo.computeVertexNormals();
+ var ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x8f9094,roughness:1,metalness:0,flatShading:true}));
+ ground.receiveShadow=true;scSite.add(ground);
+
+ /* защитный вал */
+ var berm=new THREE.Group();berm.position.set(-9,.1,-4);berm.rotation.y=-Math.PI*.3;
+ var tor=M(new THREE.TorusGeometry(5.2,.32,8,48,Math.PI*1.5),0x7d7f83);tor.rotation.x=Math.PI/2;tor.scale.set(1,1,.6);
+ berm.add(tor);scSite.add(berm);
+
+ /* экскаватор */
+ exc=new THREE.Group();
+ exc.add(at(M(new THREE.BoxGeometry(1.6,.6,1.1),0xd9a441),0,.75,0));
+ exc.add(at(M(new THREE.BoxGeometry(.6,.5,.8),0xe8c06a),-.4,1.3,0));
+ var wg=new THREE.CylinderGeometry(.32,.32,.25,12);wg.rotateX(Math.PI/2);
+ [-.6,0,.6].forEach(function(wx){[-.65,.65].forEach(function(wz){exc.add(at(M(wg,0x2b2f33),wx,.32,wz));});});
+ var arm=at(M(new THREE.BoxGeometry(1.8,.15,.15),0x6f7378),1.3,1.0,0);arm.rotation.z=-.3;exc.add(arm);
+ var bg=new THREE.CylinderGeometry(.55,.55,.35,10);bg.rotateX(Math.PI/2);
+ wheel=at(M(bg,0xb0b5ba),2.1,.7,0);exc.add(wheel);
+ scSite.add(exc);
+
+ /* обогащение */
+ scSite.add(at(M(new THREE.BoxGeometry(2.6,1.5,1.8),0x9aa6b0,{metalness:.3}),-3,.75,-3));
+ var hop=at(M(new THREE.ConeGeometry(.9,1.0,4),0xb9c2ca),-3,2.0,-3);hop.rotation.x=Math.PI;hop.rotation.y=Math.PI/4;scSite.add(hop);
+ scSite.add(at(M(new THREE.BoxGeometry(.5,.5,.5),0x6f7378),-3,1.65,-3));
+
+ /* переработка */
+ var rg=new THREE.CylinderGeometry(.85,.85,3.2,20);rg.rotateZ(Math.PI/2);
+ scSite.add(at(M(rg,0xc4cbd1,{metalness:.4}),3,1.15,-3));
+ scSite.add(at(M(new THREE.BoxGeometry(.4,.5,1.4),0x5c6065),1.7,.25,-3));
+ scSite.add(at(M(new THREE.BoxGeometry(.4,.5,1.4),0x5c6065),4.3,.25,-3));
+ [-1,0,1].forEach(function(k){
+  var tg=new THREE.TorusGeometry(.88,.07,8,24);tg.rotateY(Math.PI/2);
+  scSite.add(at(M(tg,0xe2a65a,{emissive:0xe2a65a,emissiveIntensity:.7}),3+k*.9,1.15,-3));
+ });
+ [-1.5,-.5,.5,1.5].forEach(function(k){
+  scSite.add(at(M(new THREE.BoxGeometry(.06,1.7,.9),0x6b4a3a),3+k*.75,1.3,-5.1));
+ });
+
+ /* хранение */
+ [-1,0,1].forEach(function(k){scSite.add(at(M(new THREE.CylinderGeometry(.55,.55,1.4,14),0xb7bfc6),8,.7,-1+k*1.5));});
+
+ /* площадка отправки и посадочный модуль */
+ scSite.add(at(M(new THREE.CylinderGeometry(3.2,3.2,.12,32),0x55595e),9,.06,6));
+ var lander=new THREE.Group();lander.position.set(9,0,6);
+ lander.add(at(M(new THREE.CylinderGeometry(.9,1.1,1.4,8),0xd7dde2),0,1.6,0));
+ lander.add(at(M(new THREE.ConeGeometry(.9,.9,8),0xc9d0d6),0,2.75,0));
+ [0,1,2,3].forEach(function(k){
+  var a=k*Math.PI/2+Math.PI/4;
+  lander.add(at(M(new THREE.CylinderGeometry(.06,.06,1.2,6),0x6f7378),Math.cos(a)*1.25,.7,Math.sin(a)*1.25));
+  lander.add(at(M(new THREE.CylinderGeometry(.25,.25,.06,10),0x6f7378),Math.cos(a)*1.25,.05,Math.sin(a)*1.25));
+ });
+ scSite.add(lander);
+
+ /* солнечное поле */
+ for(var a=0;a<5;a++){for(var b=0;b<3;b++){
+  var px=-8+a*2.2,pz=7+b*2.2;
+  var pan=at(M(new THREE.BoxGeometry(1.8,.06,1.3),0x23406b,{metalness:.6,roughness:.4,emissive:0x0a1a33,emissiveIntensity:.4}),px,.95,pz);pan.rotation.x=-.5;
+  scSite.add(pan);
+  scSite.add(at(M(new THREE.BoxGeometry(.08,.8,.08),0x6f7378),px,.4,pz));
+ }}
+
+ /* лунная база */
+ scSite.add(at(M(new THREE.SphereGeometry(2,18,10,0,Math.PI*2,0,Math.PI/2),0xd7dde2),-13,0,6));
+ var mg=new THREE.CylinderGeometry(.7,.7,2.2,12);mg.rotateZ(Math.PI/2);
+ scSite.add(at(M(mg,0xc4cbd1),-10.6,.7,6));
+ scSite.add(at(M(mg,0xc4cbd1),-13,.7,3.4));
+
+ /* хвосты */
+ [[-3,-8,1.6,1.4],[-1.6,-9,1.2,1.0],[-4.6,-9.2,1.3,.9],[-2.8,-10,1.8,1.6]].forEach(function(c){
+  scSite.add(at(M(new THREE.ConeGeometry(c[2],c[3],9),0x76787c),c[0],c[3]/2,c[1]));
+ });
+
+ /* поток материала */
+ flowPts=[new THREE.Vector3(-8,.9,-4),new THREE.Vector3(-3,2.2,-3),new THREE.Vector3(3,2.1,-3),new THREE.Vector3(8,1.7,-1),new THREE.Vector3(9,1.9,5)];
+ var j;flowCum=[0];flowTotal=0;
+ for(j=1;j<flowPts.length;j++){flowTotal+=flowPts[j].distanceTo(flowPts[j-1]);flowCum.push(flowTotal);}
+ var lg=new THREE.BufferGeometry().setFromPoints(flowPts);
+ flowLine=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0x7eb2e2,transparent:true,opacity:.6}));
+ scSite.add(flowLine);
+ var pg=new THREE.BoxGeometry(.22,.22,.22),pm=new THREE.MeshStandardMaterial({color:0xe2a65a,emissive:0xe2a65a,emissiveIntensity:.9});
+ for(j=0;j<14;j++){var pm2=new THREE.Mesh(pg,pm);scSite.add(pm2);flowParts.push(pm2);}
+ placeFlow(0);
+}
+function placeFlow(t){
+ for(var k=0;k<flowParts.length;k++){
+  var s=((t*.07+k/flowParts.length)%1)*flowTotal,seg=1;
+  while(seg<flowCum.length-1&&s>flowCum[seg]) seg++;
+  var f=(s-flowCum[seg-1])/(flowCum[seg]-flowCum[seg-1]);
+  flowParts[k].position.lerpVectors(flowPts[seg-1],flowPts[seg],clamp(f,0,1));
+ }
+}
+
+/* интерфейс */
+function list(){return view==='moon'?REGIONS:SPOTS;}
+function showInfo(i){
+ if(i<0){info.innerHTML=INTRO[view];return;}
+ var o=list()[i];
+ info.innerHTML='<h3><span class="tag fact">'+o.phase+'</span>'+o.name+'</h3><p>'+o.text+'</p><p class="small"><b>Параметр модели:</b> '+o.param+'</p>';
+}
+function buildUI(){
+ stepsEl.innerHTML='';pinsEl.innerHTML='';pinObjs=[];
+ list().forEach(function(o,i){
+  var b=document.createElement('button');b.type='button';b.textContent=o.tag+' '+o.name.replace(/^Район .: /,'');b.setAttribute('aria-pressed','false');b.dataset.i=i;
+  b.addEventListener('click',function(){select(i);});
+  stepsEl.appendChild(b);
+  if(ok){
+   var pb=document.createElement('button');pb.type='button';pb.className='pin';pb.textContent=o.tag;pb.setAttribute('aria-label',o.name);
+   pb.addEventListener('click',function(){select(i);});
+   pinsEl.appendChild(pb);
+   var v=view==='moon'?o.v:new THREE.Vector3(o.pos[0],o.pos[1],o.pos[2]);
+   pinObjs.push({el:pb,v:v});
+  }
+ });
+ sel=-1;showInfo(-1);
+}
+function select(i){
+ sel=(sel===i)?-1:i;
+ Array.prototype.forEach.call(stepsEl.children,function(b,k){b.setAttribute('aria-pressed',String(k===sel));});
+ pinObjs.forEach(function(p,k){p.el.classList.toggle('on',k===sel);});
+ showInfo(sel);
+ if(!ok||sel<0) return;
+ var o=list()[sel];
+ if(view==='moon'){
+  auto=false;
+  var v=ll2v(o.lat,o.lon,1),ry=Math.atan2(-v.x,v.z),z2=-v.x*Math.sin(ry)+v.z*Math.cos(ry);
+  ry+=2*Math.PI*Math.round((moonGroup.rotation.y-ry)/(2*Math.PI));
+  tr.y=ry;tr.x=Math.atan2(v.y,z2);
+ }else{
+  orbT.tx=o.foc[0];orbT.ty=o.foc[1];orbT.tz=o.foc[2];orbT.dist=15;
+ }
+}
+function syncTilt(){
+ if(!ok) return;
+ tiltEl.value=Math.round((view==='moon'?(moonGroup.rotation.x/1.7+.5):((orb.el-.12)/1.28))*100);
+}
+function setView(v){
+ view=v;
+ $('v_moon').setAttribute('aria-pressed',String(v==='moon'));
+ $('v_site').setAttribute('aria-pressed',String(v==='site'));
+ $('l1t').textContent=v==='moon'?'Область KREEP':'Поток материала';
+ $('l2t').textContent=v==='moon'?'Районы':'Точки';
+ l1.checked=true;l2.checked=true;kreepOn=true;flowOn=true;pinsOn=true;
+ if(v==='site'){orbT.tx=0;orbT.ty=0;orbT.tz=0;orbT.dist=32;}
+ buildUI();syncTilt();
+}
+
+/* размер и ввод */
+function resize(){
+ if(!ok) return;
+ var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h) return;
+ renderer.setSize(w,h,false);
+ camMoon.aspect=w/h;camMoon.updateProjectionMatrix();
+ camSite.aspect=w/h;camSite.updateProjectionMatrix();
+ camMoon.position.z=Math.max(camMoon.position.z,w/h<1?4.2:3.3);
+}
+var drag=null;
+function rotateBy(dx,dy,vert){
+ if(!ok) return;
+ if(view==='moon'){
+  auto=false;tr.y=null;tr.x=null;
+  moonGroup.rotation.y+=dx*.007;
+  if(vert) moonGroup.rotation.x=clamp(moonGroup.rotation.x+dy*.006,-.85,.85);
+ }else{
+  orb.az-=dx*.007;
+  if(vert) orb.el=clamp(orb.el+dy*.005,.12,1.4);
+ }
+ syncTilt();
+}
+function zoom(k){
+ if(!ok) return;
+ if(view==='moon') camMoon.position.z=clamp(camMoon.position.z+k*.4,1.9,5);
+ else orbT.dist=clamp(orbT.dist+k*4,9,50);
+}
+
+/* кадр */
+function updatePins(){
+ if(!ok) return;
+ var cam=view==='moon'?camMoon:camSite,w=stage.clientWidth,h=stage.clientHeight,v=new THREE.Vector3();
+ pinObjs.forEach(function(p){
+  var show=pinsOn;
+  v.copy(p.v);
+  if(view==='moon'){
+   moonGroup.localToWorld(v);
+   var n=v.clone().normalize(),cd=cam.position.clone().sub(v).normalize();
+   if(n.dot(cd)<.12) show=false;
+  }
+  v.project(cam);
+  if(v.z>1) show=false;
+  p.el.style.visibility=show?'visible':'hidden';
+  if(show) p.el.style.transform='translate('+((v.x*.5+.5)*w).toFixed(1)+'px,'+((-v.y*.5+.5)*h).toFixed(1)+'px) translate(-50%,-50%)';
+ });
+}
+var last=0;
+function frame(now){
+ requestAnimationFrame(frame);
+ if(!vis||!ok) return;
+ var dt=Math.min(.05,(now-last)/1000);last=now;if(!(dt>0)) dt=.016;
+ var k=Math.min(1,dt*4);
+ if(view==='moon'){
+  if(auto) moonGroup.rotation.y+=dt*.12;
+  if(tr.y!==null){moonGroup.rotation.y+=(tr.y-moonGroup.rotation.y)*k;moonGroup.rotation.x+=(tr.x-moonGroup.rotation.x)*k;syncTilt();}
+  kreepMesh.visible=kreepOn;
+  renderer.render(scMoon,camMoon);
+ }else{
+  orb.tx+=(orbT.tx-orb.tx)*k;orb.ty+=(orbT.ty-orb.ty)*k;orb.tz+=(orbT.tz-orb.tz)*k;orb.dist+=(orbT.dist-orb.dist)*k;
+  camSite.position.set(orb.tx+orb.dist*Math.cos(orb.el)*Math.sin(orb.az),orb.ty+orb.dist*Math.sin(orb.el),orb.tz+orb.dist*Math.cos(orb.el)*Math.cos(orb.az));
+  camSite.lookAt(orb.tx,orb.ty,orb.tz);
+  if(!reduce){
+   excAng+=dt*.35;flowTime+=dt;
+   exc.position.set(-9+4*Math.cos(excAng),0,-4+4*Math.sin(excAng));exc.rotation.y=Math.PI-excAng;
+   wheel.rotation.z+=dt*4;
+   placeFlow(flowTime);
+  }else{
+   exc.position.set(-9+4*Math.cos(excAng),0,-4+4*Math.sin(excAng));exc.rotation.y=Math.PI-excAng;
+  }
+  flowLine.visible=flowOn;flowParts.forEach(function(m){m.visible=flowOn;});
+  renderer.render(scSite,camSite);
+ }
+ updatePins();
+}
+
+/* запуск */
+try{
+ if(!window.THREE) throw new Error('no three');
+ renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.setClearColor(0x000000,0);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ buildMoon();buildSite();
+ ok=true;
+}catch(e){
+ ok=false;noglEl.hidden=false;cv.hidden=true;
+}
+$('v_moon').addEventListener('click',function(){if(view!=='moon') setView('moon');});
+$('v_site').addEventListener('click',function(){if(view!=='site') setView('site');});
+l1.addEventListener('change',function(){if(view==='moon') kreepOn=l1.checked; else flowOn=l1.checked;});
+l2.addEventListener('change',function(){pinsOn=l2.checked;});
+$('z_in').addEventListener('click',function(){zoom(-1);});
+$('z_out').addEventListener('click',function(){zoom(1);});
+tiltEl.addEventListener('input',function(){
+ if(!ok) return;
+ var t=+tiltEl.value/100;
+ if(view==='moon'){auto=false;tr.y=null;tr.x=null;moonGroup.rotation.x=(t-.5)*1.7;}
+ else orb.el=.12+t*1.28;
+});
+cv.addEventListener('pointerdown',function(e){
+ drag={x:e.clientX,y:e.clientY,t:e.pointerType};
+ try{cv.setPointerCapture(e.pointerId);}catch(_){}
+ cv.style.cursor='grabbing';
+});
+cv.addEventListener('pointermove',function(e){
+ if(!drag) return;
+ var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+ rotateBy(dx,dy,drag.t!=='touch');
+});
+function up(){drag=null;cv.style.cursor='grab';}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('keydown',function(e){
+ if(e.key==='ArrowLeft'){rotateBy(-18,0,false);e.preventDefault();}
+ else if(e.key==='ArrowRight'){rotateBy(18,0,false);e.preventDefault();}
+});
+if(window.ResizeObserver){new ResizeObserver(resize).observe(stage);}else{window.addEventListener('resize',resize);}
+if(window.IntersectionObserver){new IntersectionObserver(function(en){vis=en[0].isIntersecting;}).observe(stage);}
+setView('moon');
+resize();
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
